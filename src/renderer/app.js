@@ -1,21 +1,26 @@
 (function () {
-  const { generateSketch } = defineEduCode(Blockly);
+  const { generateSketch, STYLES } = defineEduCode(Blockly);
+  const scratchTheme = Blockly.Theme.defineTheme('scratch', {
+    name: 'scratch', base: Blockly.Themes.Classic, blockStyles: STYLES,
+    fontStyle: { family: '"Helvetica Neue", Helvetica, Arial, sans-serif', weight: 'bold', size: 12 },
+    componentStyles: { workspaceBackgroundColour: '#F9F9F9', toolboxBackgroundColour: '#FFFFFF', flyoutBackgroundColour: '#F9F9F9', flyoutOpacity: 1, scrollbarColour: '#CECDCE', insertionMarkerColour: '#000000', insertionMarkerOpacity: 0.2 }
+  });
   const $ = (id) => document.getElementById(id);
 
   const toolbox = {
     kind: 'categoryToolbox',
     contents: [
-      { kind: 'category', name: 'Začetek', colour: '#f37042', contents: [{ kind: 'block', type: 'educode_start' }] },
-      { kind: 'category', name: 'Krmiljenje', colour: '#0b8b8a', contents: [
+      { kind: 'category', name: 'Začetek', colour: '#FFBF00', contents: [{ kind: 'block', type: 'educode_start' }] },
+      { kind: 'category', name: 'Krmiljenje', colour: '#FFAB19', contents: [
         { kind: 'block', type: 'educode_forever' }, { kind: 'block', type: 'educode_repeat' }] },
-      { kind: 'category', name: 'Čakanje', colour: '#c4552b', contents: [{ kind: 'block', type: 'educode_wait' }] },
-      { kind: 'category', name: 'Pini', colour: '#076463', contents: [{ kind: 'block', type: 'educode_digital_write' }] }
+      { kind: 'category', name: 'Čakanje', colour: '#FFAB19', contents: [{ kind: 'block', type: 'educode_wait' }] },
+      { kind: 'category', name: 'Pini', colour: '#4C97FF', contents: [{ kind: 'block', type: 'educode_digital_write' }] }
     ]
   };
 
   const workspace = Blockly.inject('blockly', {
-    toolbox, media: '../../node_modules/blockly/media/', trashcan: true,
-    zoom: { controls: true, wheel: true, startScale: 1.0 }, grid: { spacing: 25, length: 2, colour: '#e3e3e3', snap: true }
+    toolbox, renderer: 'zelos', theme: scratchTheme, media: '../../node_modules/blockly/media/', trashcan: true,
+    zoom: { controls: true, wheel: true, startScale: 1.0 }, grid: { spacing: 25, length: 2, colour: '#e0e0e0', snap: true }
   });
 
   function defaultProgram() {

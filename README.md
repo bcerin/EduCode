@@ -17,3 +17,8 @@ npm start
 npm run dist            # zgradi namestitveni program v dist/
 ```
 `npm test` preveri generator kode.
+
+## Videz blokov in licence
+Bloki uporabljajo Blockly (Apache-2.0) z izrisovalnikom `zelos` in barvami kategorij, podobnimi Scratchu 3.
+Iz projekta Scratch ni prekopirane kode. Ime »Scratch«, logotip in maskota so blagovne znamke Scratch Foundation,
+zato jih v programu ne uporabljamo in ne trdimo, da je program povezan s Scratchem.

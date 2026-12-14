@@ -4,10 +4,17 @@
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.defineEduCode = factory;
 })(typeof self !== 'undefined' ? self : this, function defineEduCode(Blockly) {
-  const COLOR_EVENT = '#f37042';
-  const COLOR_CONTROL = '#0b8b8a';
-  const COLOR_PIN = '#076463';
-  const COLOR_WAIT = '#c4552b';
+  // Barve kategorij v slogu Scratch 3 (primarna / sekundarna / obroba)
+  const STYLES = {
+    scratch_events:  { colourPrimary: '#FFBF00', colourSecondary: '#E6AC00', colourTertiary: '#CC9900', hat: 'cap' },
+    scratch_control: { colourPrimary: '#FFAB19', colourSecondary: '#EC9C13', colourTertiary: '#CF8B17' },
+    scratch_motion:  { colourPrimary: '#4C97FF', colourSecondary: '#4280D7', colourTertiary: '#3373CC' }
+  };
+  function applyStyle(block, name) {
+    const t = block.workspace && block.workspace.getTheme && block.workspace.getTheme();
+    if (t && t.blockStyles && t.blockStyles[name]) block.setStyle(name);
+    else block.setColour(STYLES[name].colourPrimary);
+  }
 
   const PINS = [];
   for (let i = 2; i <= 13; i++) PINS.push(['D' + i, String(i)]);
@@ -16,7 +23,7 @@
     init() {
       this.appendDummyInput().appendField('ko se program zažene');
       this.setNextStatement(true);
-      this.setColour(COLOR_EVENT);
+      applyStyle(this, 'scratch_events');
       this.setTooltip('Tu se program začne. Pritrdi ukaze pod ta blok.');
     }
   };
@@ -26,7 +33,7 @@
       this.appendDummyInput().appendField('ponavljaj za vedno');
       this.appendStatementInput('DO');
       this.setPreviousStatement(true);
-      this.setColour(COLOR_CONTROL);
+      applyStyle(this, 'scratch_control');
       this.setTooltip('Ukaze znotraj bloka ponavlja brez konca.');
     }
   };
@@ -40,7 +47,7 @@
       this.appendStatementInput('DO');
       this.setPreviousStatement(true);
       this.setNextStatement(true);
-      this.setColour(COLOR_CONTROL);
+      applyStyle(this, 'scratch_control');
       this.setTooltip('Ukaze znotraj bloka ponovi izbrano število krat.');
     }
   };
@@ -53,7 +60,7 @@
         .appendField('sekund');
       this.setPreviousStatement(true);
       this.setNextStatement(true);
-      this.setColour(COLOR_WAIT);
+      applyStyle(this, 'scratch_control');
       this.setTooltip('Počaka izbrano število sekund (npr. 0.5 = pol sekunde).');
     }
   };
@@ -67,7 +74,7 @@
         .appendField(new Blockly.FieldDropdown([['VISOKO (HIGH)', 'HIGH'], ['NIZKO (LOW)', 'LOW']]), 'LEVEL');
       this.setPreviousStatement(true);
       this.setNextStatement(true);
-      this.setColour(COLOR_PIN);
+      applyStyle(this, 'scratch_motion');
       this.setTooltip('Vklopi (HIGH) ali izklopi (LOW) digitalni izhod.');
     }
   };
@@ -148,5 +155,5 @@
     return { code, warnings };
   }
 
-  return { generator: gen, generateSketch };
+  return { generator: gen, generateSketch, STYLES };
 });
