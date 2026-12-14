@@ -1,0 +1,37 @@
+{
+  "name": "educode",
+  "productName": "EduCode",
+  "version": "0.1.0",
+  "description": "Vizualno programiranje Arduino Nano (bloki: čakaj, digital write, ponovi, za vedno)",
+  "main": "src/main.js",
+  "author": "EduCode",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "prepare-tools": "powershell -ExecutionPolicy Bypass -File scripts/prepare-tools.ps1",
+    "dist": "electron-builder --win --x64",
+    "test": "node test/generator.test.js"
+  },
+  "dependencies": {
+    "blockly": "^10.4.3"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "si.educode.app",
+    "productName": "EduCode",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json", "node_modules/blockly/*.js", "node_modules/blockly/msg/sl.js", "node_modules/blockly/media/**/*"],
+    "extraResources": [{ "from": "tools", "to": "tools" }],
+    "win": { "target": "nsis" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "language": "1060",
+      "include": "build/installer.nsh"
+    }
+  }
+}

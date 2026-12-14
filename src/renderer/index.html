@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>EduCode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Edu<span>Code</span></div>
+    <div class="group">
+      <button id="btn-new">Nov</button>
+      <button id="btn-open">Odpri</button>
+      <button id="btn-save">Shrani</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="group board">
+      <span class="board-name">Arduino Nano (ATmega328P, stari bootloader)</span>
+      <select id="port"><option value="">— ni vrat —</option></select>
+      <button id="btn-refresh" title="Osveži seznam vrat">⟳</button>
+      <button id="btn-upload" class="primary">⬆ Naloži na Arduino</button>
+    </div>
+  </header>
+  <main>
+    <div id="blockly"></div>
+    <aside>
+      <div class="panel-title">Koda (Arduino C++)</div>
+      <pre id="code"></pre>
+      <div class="panel-title">Sporočila <button id="btn-driver" class="link" title="Gonilnik za klone Nano s čipom CH340">namesti gonilnik CH340</button></div>
+      <pre id="log"></pre>
+    </aside>
+  </main>
+  <script src="../../node_modules/blockly/blockly_compressed.js"></script>
+  <script src="../../node_modules/blockly/blocks_compressed.js"></script>
+  <script src="../../node_modules/blockly/msg/sl.js"></script>
+  <script src="educode-blocks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
