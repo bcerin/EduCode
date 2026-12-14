@@ -5,17 +5,17 @@
   const toolbox = {
     kind: 'categoryToolbox',
     contents: [
-      { kind: 'category', name: 'Začetek', colour: '#f2a516', contents: [{ kind: 'block', type: 'educode_start' }] },
-      { kind: 'category', name: 'Krmiljenje', colour: '#e6a000', contents: [
+      { kind: 'category', name: 'Začetek', colour: '#f37042', contents: [{ kind: 'block', type: 'educode_start' }] },
+      { kind: 'category', name: 'Krmiljenje', colour: '#0b8b8a', contents: [
         { kind: 'block', type: 'educode_forever' }, { kind: 'block', type: 'educode_repeat' }] },
-      { kind: 'category', name: 'Čakanje', colour: '#d65cd6', contents: [{ kind: 'block', type: 'educode_wait' }] },
-      { kind: 'category', name: 'Pini', colour: '#4c97ff', contents: [{ kind: 'block', type: 'educode_digital_write' }] }
+      { kind: 'category', name: 'Čakanje', colour: '#c4552b', contents: [{ kind: 'block', type: 'educode_wait' }] },
+      { kind: 'category', name: 'Pini', colour: '#076463', contents: [{ kind: 'block', type: 'educode_digital_write' }] }
     ]
   };
 
   const workspace = Blockly.inject('blockly', {
     toolbox, media: '../../node_modules/blockly/media/', trashcan: true,
-    zoom: { controls: true, wheel: true, startScale: 1.0 }, grid: { spacing: 25, length: 2, colour: '#e5e5e5', snap: true }
+    zoom: { controls: true, wheel: true, startScale: 1.0 }, grid: { spacing: 25, length: 2, colour: '#e3e3e3', snap: true }
   });
 
   function defaultProgram() {

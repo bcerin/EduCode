@@ -4,10 +4,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.defineEduCode = factory;
 })(typeof self !== 'undefined' ? self : this, function defineEduCode(Blockly) {
-  const COLOR_EVENT = '#f2a516';
-  const COLOR_CONTROL = '#e6a000';
-  const COLOR_PIN = '#4c97ff';
-  const COLOR_WAIT = '#d65cd6';
+  const COLOR_EVENT = '#f37042';
+  const COLOR_CONTROL = '#0b8b8a';
+  const COLOR_PIN = '#076463';
+  const COLOR_WAIT = '#c4552b';
 
   const PINS = [];
   for (let i = 2; i <= 13; i++) PINS.push(['D' + i, String(i)]);
