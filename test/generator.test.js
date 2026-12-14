@@ -38,6 +38,26 @@ assert.strictEqual(prog.steps[0].op, 'forever');
 assert.strictEqual(prog.steps[0].body[2].op, 'repeat');
 assert.strictEqual(prog.steps[0].body[1].ms, 500);
 
+// če + digital read + pin mode
+const ws2 = new Blockly.Workspace();
+const mk2 = (type, f = {}) => { const b = ws2.newBlock(type); for (const k in f) b.setFieldValue(f[k], k); return b; };
+const st = mk2('educode_start'), pm = mk2('educode_pin_mode', { PIN: '2', MODE: 'INPUT_PULLUP' });
+const fv = mk2('educode_forever'), ie = mk2('educode_if_else'), rd = mk2('educode_digital_read', { PIN: '2', LEVEL: 'LOW' });
+const wOn = mk2('educode_digital_write', { PIN: '13', LEVEL: 'HIGH' }), wOff = mk2('educode_digital_write', { PIN: '13', LEVEL: 'LOW' });
+ie.getInput('COND').connection.connect(rd.outputConnection);
+ie.getInput('DO').connection.connect(wOn.previousConnection);
+ie.getInput('ELSE').connection.connect(wOff.previousConnection);
+fv.getInput('DO').connection.connect(ie.previousConnection);
+chain(st, pm, fv);
+const g2 = generateSketch(ws2).code;
+console.log(g2);
+assert(g2.includes('pinMode(2, INPUT_PULLUP);') && g2.includes('pinMode(13, OUTPUT);') && !g2.includes('pinMode(2, OUTPUT)'));
+assert(g2.includes('if (digitalRead(2) == LOW) {') && g2.includes('} else {'));
+const p2 = buildProgram(ws2);
+assert.strictEqual(p2.steps[0].op, 'mode');
+assert.deepStrictEqual(p2.steps[1].body[0].cond, { pin: 'D2', level: 0 });
+assert.strictEqual(p2.steps[1].body[0].else.length, 1);
+
 const empty = new Blockly.Workspace();
 assert(generateSketch(empty).warnings.length === 1);
 console.log('OK');

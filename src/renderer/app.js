@@ -12,9 +12,12 @@
     contents: [
       { kind: 'category', name: 'Začetek', colour: '#FFBF00', contents: [{ kind: 'block', type: 'educode_start' }] },
       { kind: 'category', name: 'Krmiljenje', colour: '#FFAB19', contents: [
-        { kind: 'block', type: 'educode_forever' }, { kind: 'block', type: 'educode_repeat' }] },
+        { kind: 'block', type: 'educode_forever' }, { kind: 'block', type: 'educode_repeat' },
+        { kind: 'block', type: 'educode_if', inputs: { COND: { block: { type: 'educode_digital_read', fields: { PIN: '2', LEVEL: 'LOW' } } } } },
+        { kind: 'block', type: 'educode_if_else', inputs: { COND: { block: { type: 'educode_digital_read', fields: { PIN: '2', LEVEL: 'LOW' } } } } }] },
       { kind: 'category', name: 'Čakanje', colour: '#FFAB19', contents: [{ kind: 'block', type: 'educode_wait' }] },
-      { kind: 'category', name: 'Pini', colour: '#4C97FF', contents: [{ kind: 'block', type: 'educode_digital_write' }] }
+      { kind: 'category', name: 'Pini', colour: '#4C97FF', contents: [{ kind: 'block', type: 'educode_pin_mode' }, { kind: 'block', type: 'educode_digital_write' }] },
+      { kind: 'category', name: 'Zaznavanje', colour: '#5CB1D6', contents: [{ kind: 'block', type: 'educode_digital_read' }] }
     ]
   };
 
@@ -124,6 +127,7 @@
     btn.disabled = false;
   };
 
+  window.__edu = { workspace, circuitUI };
   defaultProgram();
   refreshCode();
   refreshPorts();

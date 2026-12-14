@@ -45,4 +45,17 @@ sw.props.closed = true;
 r = M.solve(c2, {});
 console.log('baterija:', r.leds[L2.id]);
 near(r.leds[L2.id].i, (9 - 1.9) / (330 + 10 + 1.5), 0.0007);
+
+// tipka na D2 z INPUT_PULLUP
+const c3 = M.defaultCircuit();
+const nano = c3.comps.find((x) => x.type === 'nano');
+const btn = M.addComp(c3, 'button', 100, 100);
+c3.wires.push({ id: 'w91', a: { c: nano.id, p: 'D2' }, b: { c: btn.id, p: 'P1' }, color: '#000' });
+c3.wires.push({ id: 'w92', a: { c: nano.id, p: 'GND2' }, b: { c: btn.id, p: 'P3' }, color: '#000' });
+r = M.solve(c3, { modes: { D2: 'pullup' }, pressed: {} });
+assert(r.pinVolt.D2 > 4.9, 'nepritisnjena = HIGH: ' + r.pinVolt.D2);
+r = M.solve(c3, { modes: { D2: 'pullup' }, pressed: { [btn.id]: true } });
+assert(r.pinVolt.D2 < 0.1, 'pritisnjena = LOW');
+r = M.solve(c3, { modes: { D2: 'in' }, pressed: {} });
+assert(r.pinVolt.D2 < 0.1, 'plavajoč vhod = LOW v simulaciji');
 console.log('OK');

@@ -117,6 +117,7 @@
   function solve(circuit, state) {
     state = state || {};
     const pins = state.pins || {};
+    const modes = state.modes || {};
     const burned = state.burned || {};
     const pressed = state.pressed || {};
     const uf = makeUF();
@@ -149,6 +150,7 @@
     // 3) elementi
     const res = [], leds = [], srcs = [];
     let ground = null;
+    const readPins = {};
     const nanos = circuit.comps.filter((c) => c.type === 'nano');
     if (nanos.length) ground = uf.find(N(nanos[0], 'GND1'));
     else {
@@ -166,9 +168,12 @@
       else if (c.type === 'nano' && c === nanos[0]) {
         srcs.push({ id: c.id, kind: '5V', a: f('5V'), b: ground, v: 5, r: 1 });
         srcs.push({ id: c.id, kind: '3V3', a: f('3V3'), b: ground, v: 3.3, r: 5 });
-        for (const pin of Object.keys(pins)) {
-          if (!/^D([2-9]|1[0-3])$/.test(pin)) continue;
-          srcs.push({ id: c.id, kind: 'pin', pin, a: f(pin), b: ground, v: pins[pin] ? 5 : 0, r: 25 });
+        for (let k = 2; k <= 13; k++) {
+          const pin = 'D' + k;
+          const mode = modes[pin] || (pin in pins ? 'out' : null);
+          if (mode === 'out') srcs.push({ id: c.id, kind: 'pin', pin, a: f(pin), b: ground, v: pins[pin] ? 5 : 0, r: 25 });
+          else if (mode === 'pullup') srcs.push({ id: c.id, kind: 'pullup', pin, a: f(pin), b: ground, v: 5, r: 30000 });
+          readPins[pin] = f(pin);
         }
       }
     }
@@ -182,6 +187,7 @@
     };
     [...res, ...leds, ...srcs].forEach((e) => { e.ia = ix(e.a); e.ib = ix(e.b !== undefined ? e.b : e.k); });
     leds.forEach((l) => { l.ib = ix(l.k); });
+    for (const pin in readPins) readPins[pin] = ix(readPins[pin]);
     const n = idx.size;
 
     let volt = new Array(n).fill(0);
@@ -236,6 +242,8 @@
     const ledOut = {};
     leds.forEach((l) => { ledOut[l.id] = { i: l.i || 0, on: l.on, burned: l.burned }; });
     const pinCurrent = {};
+    const pinVolt = {};
+    for (const pin in readPins) pinVolt[pin] = vOf(readPins[pin]);
     for (const s of srcs) {
       const cur = (s.v - (vOf(s.ia) - vOf(s.ib))) / s.r;
       s.i = cur;
@@ -246,7 +254,7 @@
       else if (s.kind === '5V' && Math.abs(cur) > 0.5) warnings.push('Kratek stik na pinu 5V!');
     }
     for (const l of leds) if (l.burned) warnings.push('LED je pregorela – dodaj upor zaporedno z LED!');
-    return { leds: ledOut, warnings: [...new Set(warnings)], pinCurrent };
+    return { leds: ledOut, warnings: [...new Set(warnings)], pinCurrent, pinVolt };
   }
 
   let seq = 1;

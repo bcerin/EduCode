@@ -22,7 +22,7 @@
     let view = { x: 30, y: 12, k: 1.45 };
     let wireColor = WIRE_COLORS[0];
     let drag = null;
-    const sim = { running: false, pins: {}, burned: {}, pressed: {}, result: null, token: null };
+    const sim = { running: false, pins: {}, modes: {}, burned: {}, pressed: {}, result: null, token: null };
 
     svg.innerHTML = `<defs><filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="0.9"/></filter></defs>
       <g id="vp"><g id="L-bb"></g><g id="L-comp"></g><g id="L-wire"></g><g id="L-pin"></g><g id="L-over"></g></g>`;
@@ -354,12 +354,18 @@
 
     // ---------- simulacija ----------
     function update() {
-      sim.result = M.solve(circuit, { pins: sim.pins, burned: sim.burned, pressed: sim.pressed });
+      sim.result = M.solve(circuit, { pins: sim.pins, modes: sim.modes, burned: sim.burned, pressed: sim.pressed });
       for (const id in sim.result.leds) if (sim.result.leds[id].burned) sim.burned[id] = true;
       const st = $('circuit-status');
       st.textContent = sim.result.warnings.join('  ');
       st.className = sim.result.warnings.length ? 'warn' : '';
       render();
+    }
+    function evalCond(c) {
+      if (!c) return false;
+      const r = M.solve(circuit, { pins: sim.pins, modes: sim.modes, burned: sim.burned, pressed: sim.pressed });
+      const high = (r.pinVolt[c.pin] || 0) > 2.5;
+      return high === !!c.level;
     }
     const sleep = (ms, tok) => new Promise((resolve, reject) => {
       const h = setTimeout(resolve, ms);
@@ -368,7 +374,15 @@
     async function exec(steps, tok) {
       for (const s of steps) {
         if (tok.stopped) throw STOP;
-        if (s.op === 'write') { sim.pins[s.pin] = s.level; update(); }
+        if (s.op === 'write') { sim.pins[s.pin] = s.level; if (!sim.modes[s.pin]) sim.modes[s.pin] = 'out'; update(); }
+        else if (s.op === 'mode') {
+          sim.modes[s.pin] = s.mode === 'OUTPUT' ? 'out' : s.mode === 'INPUT_PULLUP' ? 'pullup' : 'in';
+          if (s.mode === 'OUTPUT' && sim.pins[s.pin] === undefined) sim.pins[s.pin] = 0;
+          update();
+        } else if (s.op === 'if') {
+          const branch = evalCond(s.cond) ? s.then : s.else;
+          await exec(branch, tok);
+        }
         else if (s.op === 'wait') await sleep(s.ms, tok);
         else if (s.op === 'repeat') {
           for (let i = 0; i < s.n; i++) { const t = performance.now(); await exec(s.body, tok); if (performance.now() - t < 2) await sleep(2, tok); }
@@ -382,8 +396,8 @@
       stop(true);
       const prog = opts.getProgram();
       sim.running = true;
-      sim.pins = {}; sim.burned = {}; sim.pressed = {};
-      prog.pins.forEach((p) => { sim.pins[p] = 0; });
+      sim.pins = {}; sim.modes = {}; sim.burned = {}; sim.pressed = {};
+      prog.pins.forEach((p) => { sim.pins[p] = 0; sim.modes[p] = 'out'; });
       selected = null;
       const tok = { stopped: false, cancel: null };
       sim.token = tok;
@@ -394,7 +408,7 @@
     function stop(silent) {
       if (sim.token) { sim.token.stopped = true; if (sim.token.cancel) sim.token.cancel(); sim.token = null; }
       if (!sim.running) return;
-      sim.running = false; sim.pins = {}; sim.burned = {}; sim.pressed = {}; sim.result = null;
+      sim.running = false; sim.pins = {}; sim.modes = {}; sim.burned = {}; sim.pressed = {}; sim.result = null;
       $('circuit-status').textContent = ''; $('circuit-status').className = '';
       setRunUi(false);
       render();

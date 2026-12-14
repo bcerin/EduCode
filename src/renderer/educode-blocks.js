@@ -8,6 +8,7 @@
   const STYLES = {
     scratch_events:  { colourPrimary: '#FFBF00', colourSecondary: '#E6AC00', colourTertiary: '#CC9900', hat: 'cap' },
     scratch_control: { colourPrimary: '#FFAB19', colourSecondary: '#EC9C13', colourTertiary: '#CF8B17' },
+    scratch_sensing: { colourPrimary: '#5CB1D6', colourSecondary: '#47A8D1', colourTertiary: '#2E8EB8' },
     scratch_motion:  { colourPrimary: '#4C97FF', colourSecondary: '#4280D7', colourTertiary: '#3373CC' }
   };
   function applyStyle(block, name) {
@@ -79,6 +80,62 @@
     }
   };
 
+  const MODES = [['IZHOD (OUTPUT)', 'OUTPUT'], ['VHOD (INPUT)', 'INPUT'], ['VHOD s pull-up uporom (INPUT_PULLUP)', 'INPUT_PULLUP']];
+  const LEVELS = [['VISOKO (HIGH)', 'HIGH'], ['NIZKO (LOW)', 'LOW']];
+
+  Blockly.Blocks['educode_pin_mode'] = {
+    init() {
+      this.appendDummyInput()
+        .appendField('nastavi pin')
+        .appendField(new Blockly.FieldDropdown(PINS), 'PIN')
+        .appendField('kot')
+        .appendField(new Blockly.FieldDropdown(MODES), 'MODE');
+      this.setPreviousStatement(true);
+      this.setNextStatement(true);
+      applyStyle(this, 'scratch_motion');
+      this.setTooltip('Nastavi pin kot izhod ali vhod. Za tipko uporabi VHOD s pull-up uporom.');
+    }
+  };
+
+  Blockly.Blocks['educode_digital_read'] = {
+    init() {
+      this.appendDummyInput()
+        .appendField('pin')
+        .appendField(new Blockly.FieldDropdown(PINS), 'PIN')
+        .appendField('je')
+        .appendField(new Blockly.FieldDropdown(LEVELS), 'LEVEL');
+      this.setOutput(true, 'Boolean');
+      applyStyle(this, 'scratch_sensing');
+      this.setTooltip('Prebere pin (digital read). Pri tipki s pull-up uporom je pritisnjena tipka NIZKO.');
+    }
+  };
+
+  Blockly.Blocks['educode_if'] = {
+    init() {
+      this.appendValueInput('COND').setCheck('Boolean').appendField('če');
+      this.appendDummyInput().appendField('potem');
+      this.appendStatementInput('DO');
+      this.setPreviousStatement(true);
+      this.setNextStatement(true);
+      applyStyle(this, 'scratch_control');
+      this.setTooltip('Izvede ukaze samo, če je pogoj izpolnjen.');
+    }
+  };
+
+  Blockly.Blocks['educode_if_else'] = {
+    init() {
+      this.appendValueInput('COND').setCheck('Boolean').appendField('če');
+      this.appendDummyInput().appendField('potem');
+      this.appendStatementInput('DO');
+      this.appendDummyInput().appendField('sicer');
+      this.appendStatementInput('ELSE');
+      this.setPreviousStatement(true);
+      this.setNextStatement(true);
+      applyStyle(this, 'scratch_control');
+      this.setTooltip('Če je pogoj izpolnjen, izvede prve ukaze, sicer druge.');
+    }
+  };
+
   // ---- Generator ----
   const gen = new Blockly.Generator('Arduino');
   gen.INDENT = '  ';
@@ -108,6 +165,15 @@
   };
   gen.forBlock['educode_digital_write'] = (b) =>
     `digitalWrite(${Number(b.getFieldValue('PIN'))}, ${b.getFieldValue('LEVEL')});\n`;
+  function condCode(b) {
+    const t = b.getInputTargetBlock('COND');
+    return t ? gen.forBlock[t.type](t)[0] : 'false';
+  }
+  gen.forBlock['educode_digital_read'] = (b) => [`digitalRead(${Number(b.getFieldValue('PIN'))}) == ${b.getFieldValue('LEVEL')}`, 0];
+  gen.forBlock['educode_pin_mode'] = (b) => `pinMode(${Number(b.getFieldValue('PIN'))}, ${b.getFieldValue('MODE')});\n`;
+  gen.forBlock['educode_if'] = (b) => `if (${condCode(b)}) {\n${gen.statementToCode(b, 'DO')}}\n`;
+  gen.forBlock['educode_if_else'] = (b) =>
+    `if (${condCode(b)}) {\n${gen.statementToCode(b, 'DO')}} else {\n${gen.statementToCode(b, 'ELSE')}}\n`;
   gen.forBlock['educode_forever'] = (b) => {
     const body = gen.statementToCode(b, 'DO');
     return `while (true) {\n${body}}\n`;
@@ -118,12 +184,13 @@
     const body = gen.statementToCode(b, 'DO');
     return `for (unsigned int ${v} = 0; ${v} < ${n}; ${v}++) {\n${body}}\n`;
   };
-  function collectPins(block, pins) {
+  function collectPins(block, pins, modes) {
     for (let b = block; b; b = b.getNextBlock()) {
       if (b.type === 'educode_digital_write') pins.add(Number(b.getFieldValue('PIN')));
+      if (b.type === 'educode_pin_mode') modes.add(Number(b.getFieldValue('PIN')));
       for (const input of b.inputList) {
         if (input.type === Blockly.NEXT_STATEMENT && input.connection && input.connection.targetBlock()) {
-          collectPins(input.connection.targetBlock(), pins);
+          collectPins(input.connection.targetBlock(), pins, modes);
         }
       }
     }
@@ -144,9 +211,10 @@
     const first = starts[0];
     const firstBlock = first ? first.getNextBlock() : null;
     const pins = new Set();
-    if (firstBlock) collectPins(firstBlock, pins);
+    const modes = new Set();
+    if (firstBlock) collectPins(firstBlock, pins, modes);
     const body = firstBlock ? indent(gen.blockToCode(firstBlock), 1) : '';
-    const pinModes = [...pins].sort((a, b) => a - b).map((p) => `  pinMode(${p}, OUTPUT);\n`).join('');
+    const pinModes = [...pins].filter((p) => !modes.has(p)).sort((a, b) => a - b).map((p) => `  pinMode(${p}, OUTPUT);\n`).join('');
 
     const code =
       '// Ustvarjeno z EduCode\n' +
@@ -168,6 +236,16 @@
       } else if (b.type === 'educode_repeat') {
         steps.push({ op: 'repeat', n: Math.max(1, Math.floor(Number(b.getFieldValue('TIMES')) || 1)),
           body: chainToSteps(b.getInputTargetBlock('DO'), pins) });
+      } else if (b.type === 'educode_pin_mode') {
+        steps.push({ op: 'mode', pin: 'D' + Number(b.getFieldValue('PIN')), mode: b.getFieldValue('MODE') });
+      } else if (b.type === 'educode_if' || b.type === 'educode_if_else') {
+        const c = b.getInputTargetBlock('COND');
+        steps.push({
+          op: 'if',
+          cond: c && c.type === 'educode_digital_read' ? { pin: 'D' + Number(c.getFieldValue('PIN')), level: c.getFieldValue('LEVEL') === 'HIGH' ? 1 : 0 } : null,
+          then: chainToSteps(b.getInputTargetBlock('DO'), pins),
+          else: b.type === 'educode_if_else' ? chainToSteps(b.getInputTargetBlock('ELSE'), pins) : []
+        });
       } else if (b.type === 'educode_forever') {
         steps.push({ op: 'forever', body: chainToSteps(b.getInputTargetBlock('DO'), pins) });
       }
