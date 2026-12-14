@@ -24,17 +24,25 @@
   </header>
   <main>
     <div id="blockly"></div>
-    <aside>
-      <div class="panel-title">Koda (Arduino C++)</div>
-      <pre id="code"></pre>
-      <div class="panel-title">Sporočila <button id="btn-driver" class="link" title="Gonilnik za klone Nano s čipom CH340">namesti gonilnik CH340</button></div>
-      <pre id="log"></pre>
-    </aside>
+    <div id="splitter" title="Povleci za spremembo velikosti"></div>
+    <section id="circuit-panel">
+      <div class="panel-title">Vezje <button id="btn-sim" class="sim">▶ Zaženi simulacijo</button></div>
+      <div id="palette"></div>
+      <div id="props"></div>
+      <svg id="circuit"></svg>
+      <div id="circuit-status"></div>
+    </section>
   </main>
+  <footer>
+    <div class="col"><div class="panel-title">Koda (Arduino C++)</div><pre id="code"></pre></div>
+    <div class="col"><div class="panel-title">Sporočila <button id="btn-driver" class="link" title="Gonilnik za klone Nano s čipom CH340">namesti gonilnik CH340</button></div><pre id="log"></pre></div>
+  </footer>
   <script src="../../node_modules/blockly/blockly_compressed.js"></script>
   <script src="../../node_modules/blockly/blocks_compressed.js"></script>
   <script src="../../node_modules/blockly/msg/sl.js"></script>
   <script src="educode-blocks.js"></script>
+  <script src="circuit/model.js"></script>
+  <script src="circuit/ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

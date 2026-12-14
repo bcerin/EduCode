@@ -5,6 +5,14 @@ Preprost Windows program za vizualno programiranje **Arduino Nano** (ATmega328P,
 Bloki: **ko se program zažene**, **ponavljaj za vedno**, **ponovi N krat**, **čakaj X sekund**, **digital write (D2–D13)**.
 Gumb »Naloži na Arduino« kodo prevede in naloži na ploščo (vgrajen `arduino-cli`, Arduino IDE ni potreben).
 
+## Simulator vezja (kot Tinkercad Circuits)
+Desno od blokov je virtualno vezje: **Arduino Nano**, **breadboard**, **LED** (5 barv), **upor** (100 Ω – 10 kΩ), **tipka**, **stikalo**, **baterija 9 V / 3 V** in **žice**.
+- Komponente povleci iz palete na površino; vtaknejo se v luknje breadboarda (ali jih povežeš z žicami mimo njega).
+- Žico potegneš z miško od ene luknje/nožice do druge. `R` zasuka, `Delete` izbriše izbrani element, kolesce miške približa.
+- »▶ Zaženi simulacijo« izvede blokovni program: LED utripa, na Nanu zasveti »L« (D13). Klikneš lahko stikalo in tipko.
+- LED brez upora pregori (nad 40 mA), pini nad 40 mA so označeni kot preobremenjeni.
+- Vezje se shrani skupaj s projektom (`.educode`).
+
 ## Namestitveni program (Windows)
 Vsak push zažene GitHub Actions (`.github/workflows/build-windows.yml`), ki zgradi `EduCode Setup.exe`
 (arduino-cli + jedro arduino:avr + gonilnik CH340 so vključeni). Prenesi ga pod *Actions → Artifacts*.

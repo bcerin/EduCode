@@ -1,5 +1,5 @@
 (function () {
-  const { generateSketch, STYLES } = defineEduCode(Blockly);
+  const { generateSketch, buildProgram, STYLES } = defineEduCode(Blockly);
   const scratchTheme = Blockly.Theme.defineTheme('scratch', {
     name: 'scratch', base: Blockly.Themes.Classic, blockStyles: STYLES,
     fontStyle: { family: '"Helvetica Neue", Helvetica, Arial, sans-serif', weight: 'bold', size: 12 },
@@ -53,6 +53,22 @@
   const api = window.educode || null;
   if (api) api.onLog((l) => log(l));
 
+  const circuitUI = EduCircuitUI.init({ svg: $('circuit'), getProgram: () => buildProgram(workspace), log });
+
+  // delilnik med bloki in vezjem
+  (function () {
+    const sp = $('splitter'), bl = $('blockly');
+    let down = false;
+    sp.addEventListener('pointerdown', (e) => { down = true; e.preventDefault(); });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const w = Math.min(window.innerWidth - 360, Math.max(280, e.clientX));
+      bl.style.flex = '0 0 ' + w + 'px';
+      Blockly.svgResize(workspace);
+    });
+    window.addEventListener('pointerup', () => { down = false; });
+  })();
+
   async function refreshPorts() {
     const sel = $('port');
     const prev = sel.value;
@@ -73,15 +89,21 @@
   }
 
   $('btn-refresh').onclick = refreshPorts;
-  $('btn-new').onclick = () => { if (confirm('Začnem nov projekt? Neshranjene spremembe bodo izgubljene.')) { workspace.clear(); defaultProgram(); refreshCode(); } };
+  $('btn-new').onclick = () => { if (confirm('Začnem nov projekt? Neshranjene spremembe bodo izgubljene.')) { workspace.clear(); defaultProgram(); circuitUI.reset(); refreshCode(); } };
   $('btn-save').onclick = async () => {
-    const r = await api.saveProject(JSON.stringify(Blockly.serialization.workspaces.save(workspace)));
+    const r = await api.saveProject(JSON.stringify({ educode: 2, blocks: Blockly.serialization.workspaces.save(workspace), circuit: circuitUI.getCircuit() }));
     if (r.ok) log('Shranjeno: ' + r.path, 'ok');
   };
   $('btn-open').onclick = async () => {
     const r = await api.openProject();
     if (!r.ok) return;
-    try { workspace.clear(); Blockly.serialization.workspaces.load(JSON.parse(r.json), workspace); refreshCode(); }
+    try {
+      const data = JSON.parse(r.json);
+      workspace.clear();
+      Blockly.serialization.workspaces.load(data.educode ? data.blocks : data, workspace);
+      circuitUI.setCircuit(data.educode ? data.circuit : null);
+      refreshCode();
+    }
     catch (e) { log('Datoteke ni mogoče odpreti: ' + e.message, 'err'); }
   };
   $('btn-driver').onclick = async () => {

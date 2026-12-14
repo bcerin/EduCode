@@ -16,12 +16,43 @@ button.primary:disabled { opacity: .6; cursor: wait; }
 button.link { background: none; color: var(--teal); padding: 0; margin-left: 8px; font-size: 12px; text-decoration: underline; }
 select { font: inherit; padding: 6px; border-radius: 8px; border: 0; min-width: 150px; color: var(--ink); }
 main { flex: 1; display: flex; min-height: 0; }
-#blockly { flex: 1; min-width: 0; }
-aside { width: 340px; display: flex; flex-direction: column; border-left: 1px solid #d8d8d8; background: var(--bg); }
+#blockly { flex: 1 1 45%; min-width: 0; }
+#splitter { width: 6px; cursor: col-resize; background: #d8d8d8; }
+#splitter:hover { background: var(--teal); }
+#circuit-panel { flex: 1 1 55%; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+#circuit-panel .panel-title { display: flex; align-items: center; gap: 10px; }
+button.sim { background: #30b04a; color: #fff; font-weight: 600; padding: 3px 12px; }
+button.sim:hover { background: #3cc958; }
+button.sim.stop { background: #e5483f; }
+#palette { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; background: #fff; border-bottom: 1px solid #ddd; }
+.pal { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fafafa; font-size: 12px; cursor: grab; user-select: none; }
+.pal:hover { border-color: var(--teal); background: #fff; }
+.pal i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); }
+#props { height: 40px; overflow: hidden; padding: 5px 10px; font-size: 13px; background: #fff; border-bottom: 1px solid #ddd; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#props .hint { color: var(--teal-dark); font-weight: 600; }
+#props button { padding: 3px 10px; background: #eceff3; }
+.sw { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #bbb; cursor: pointer; }
+.sw.on { border-color: var(--ink); }
+#circuit { flex: 1; width: 100%; min-height: 0; background: #fff; background-image: radial-gradient(#e3e3e3 1px, transparent 1px); background-size: 14px 14px; touch-action: none; user-select: none; }
+#circuit .hole { fill: #3a3a3a; cursor: crosshair; }
+#circuit .hole:hover { fill: #ff9f0a; }
+#circuit .pin { fill: transparent; cursor: crosshair; }
+#circuit .pin:hover { fill: rgba(255,159,10,.6); }
+#circuit .comp { cursor: grab; }
+#circuit .comp.sel:not(.bb) { filter: drop-shadow(0 0 0.35px #1e90ff) drop-shadow(0 0 0.35px #1e90ff); }
+#circuit .wire-hit { cursor: pointer; }
+#circuit.running .hole, #circuit.running .pin { cursor: default; pointer-events: none; }
+#circuit.running .comp[data-type=switch], #circuit.running .comp[data-type=button] { cursor: pointer; }
+#circuit text { font-family: "Segoe UI", sans-serif; }
+#circuit-status { min-height: 22px; padding: 3px 10px; font-size: 13px; background: #fff; border-top: 1px solid #ddd; }
+#circuit-status.warn { background: #fff1e8; color: #b3360b; font-weight: 600; }
+footer { display: flex; height: 150px; border-top: 1px solid #ccc; }
+footer .col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+footer .col + .col { border-left: 1px solid #ccc; }
+footer pre { margin: 0; padding: 8px 10px; overflow: auto; font: 13px/1.4 Consolas, monospace; white-space: pre; flex: 1; }
 .panel-title { padding: 6px 10px; font-weight: 600; background: var(--teal-dark); color: #fff; font-size: 13px; }
 .panel-title .link { color: #ffd3c2; }
-aside pre { margin: 0; padding: 10px; overflow: auto; font: 13px/1.4 Consolas, monospace; white-space: pre; }
-#code { flex: 3; background: #fff; }
-#log { flex: 2; background: var(--ink); color: #e6e6e6; white-space: pre-wrap; }
+#code { background: #fff; }
+#log { background: var(--ink); color: #e6e6e6; white-space: pre-wrap; }
 #log .err { color: #ff9b7a; }
 #log .ok { color: #7fe3d9; }

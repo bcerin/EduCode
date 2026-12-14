@@ -1,6 +1,6 @@
 const Blockly = require('blockly');
 const define = require('../src/renderer/educode-blocks.js');
-const { generateSketch } = define(Blockly);
+const { generateSketch, buildProgram } = define(Blockly);
 const assert = require('assert');
 
 const ws = new Blockly.Workspace();
@@ -31,6 +31,12 @@ assert(code.includes('while (true) {'));
 assert(code.includes('delay(500);') && code.includes('delay(2000);'));
 assert(code.includes('for (unsigned int i0 = 0; i0 < 3; i0++)'));
 assert(code.includes('digitalWrite(13, HIGH);'));
+
+const prog = buildProgram(ws);
+assert.deepStrictEqual(prog.pins.sort(), ['D13', 'D2', 'D7']);
+assert.strictEqual(prog.steps[0].op, 'forever');
+assert.strictEqual(prog.steps[0].body[2].op, 'repeat');
+assert.strictEqual(prog.steps[0].body[1].ms, 500);
 
 const empty = new Blockly.Workspace();
 assert(generateSketch(empty).warnings.length === 1);

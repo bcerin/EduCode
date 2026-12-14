@@ -155,5 +155,31 @@
     return { code, warnings };
   }
 
-  return { generator: gen, generateSketch, STYLES };
+  // Program kot drevo korakov za simulator: {steps, pins}
+  function chainToSteps(block, pins) {
+    const steps = [];
+    for (let b = block; b; b = b.getNextBlock()) {
+      if (b.type === 'educode_digital_write') {
+        const pin = 'D' + Number(b.getFieldValue('PIN'));
+        pins.add(pin);
+        steps.push({ op: 'write', pin, level: b.getFieldValue('LEVEL') === 'HIGH' ? 1 : 0 });
+      } else if (b.type === 'educode_wait') {
+        steps.push({ op: 'wait', ms: Math.round(Number(b.getFieldValue('SECONDS')) * 1000) || 0 });
+      } else if (b.type === 'educode_repeat') {
+        steps.push({ op: 'repeat', n: Math.max(1, Math.floor(Number(b.getFieldValue('TIMES')) || 1)),
+          body: chainToSteps(b.getInputTargetBlock('DO'), pins) });
+      } else if (b.type === 'educode_forever') {
+        steps.push({ op: 'forever', body: chainToSteps(b.getInputTargetBlock('DO'), pins) });
+      }
+    }
+    return steps;
+  }
+  function buildProgram(workspace) {
+    const start = workspace.getTopBlocks(true).find((b) => b.type === 'educode_start');
+    const pins = new Set();
+    const steps = start ? chainToSteps(start.getNextBlock(), pins) : [];
+    return { steps, pins: [...pins] };
+  }
+
+  return { generator: gen, generateSketch, buildProgram, STYLES };
 });
